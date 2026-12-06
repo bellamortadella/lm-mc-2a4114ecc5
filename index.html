@@ -335,7 +335,6 @@ nav a[aria-current=page] svg{stroke:var(--olive)}
 <body>
 
 <div id="intro" aria-label="Welcome">
-  <div id="film" aria-hidden="true"><video id="filmV" muted playsinline preload="auto" src="intro2.mp4"></video></div>
   <div id="ribbon"></div>
   <div id="tagWrap">
     <div id="tag">
@@ -350,9 +349,7 @@ nav a[aria-current=page] svg{stroke:var(--olive)}
       <div id="tagWords">Two Hearts<br>One Forever</div>
     </div>
     <div id="introNames" class="script">Luke &amp; Madina</div>
-    <div id="introWhen">Tuesday 8 December 2026 · Stones of the Yarra Valley</div>
   </div>
-  <button id="sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg><span>Sound on</span></button>
   <button id="skip">Enter</button>
 </div>
 
@@ -443,6 +440,7 @@ nav a[aria-current=page] svg{stroke:var(--olive)}
   <div class="cueindex" id="cueIndex"></div>
 </div>
 <div class="alert" id="alert" role="status"></div>
+<label id="hapt" aria-hidden="true" style="position:fixed;left:-9999px;width:1px;height:1px;overflow:hidden"><input type="checkbox" switch tabindex="-1"></label>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -612,25 +610,9 @@ $('#skip').addEventListener('click',enter);
 intro.addEventListener('click',enter);
 const go=()=>{ intro.classList.add('run'); enter.h=setTimeout(enter, matchMedia('(prefers-reduced-motion:reduce)').matches?1200:6200); };
 const drawn=()=>(document.fonts&&document.fonts.ready ? Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]) : Promise.resolve()).then(go);
-// the intro film; if it can't play (no file, Low Power Mode, old phone), the drawn animation runs instead
-{
-  const v=$('#filmV'); let done=false;
-  const fallback=()=>{ if(done) return; done=true; intro.classList.remove('film'); v.pause(); drawn(); };
-  intro.classList.add('film');
-  v.addEventListener('playing',()=>{ done=true; v.classList.add('on'); },{once:true});
-  v.addEventListener('ended',()=>{ clearTimeout(enter.h); enter.h=setTimeout(enter,v.muted?1400:2600); });
-  const snd=$('#sound');
-  const setSound=on=>{ v.muted=!on; snd.setAttribute('aria-pressed',on); snd.querySelector('span').textContent=on?'Sound off':'Sound on'; };
-  // sound needs a tap (browsers block autoplay with sound), so turning it on restarts the film from the top
-  snd.addEventListener('click',e=>{ e.stopPropagation(); clearTimeout(enter.h);
-    if(v.muted){ setSound(true); v.currentTime=0; v.play().catch(()=>{}); } else setSound(false); });
-  window.replayIntro=()=>{ clearTimeout(enter.h); intro.classList.remove('gone');
-    if(intro.classList.contains('film')){ setSound(true); v.currentTime=0; v.play().catch(()=>setSound(false)); }
-    else { intro.classList.remove('run'); void intro.offsetWidth; go(); } };
-  v.addEventListener('error',fallback);
-  const p=v.play(); if(p&&p.catch) p.catch(fallback);
-  setTimeout(()=>{ if(!done) fallback(); },3000);
-}
+// MC edition: no film, just the drawn intro (tap to skip)
+window.replayIntro=()=>{ clearTimeout(enter.h); intro.classList.remove('gone','run'); void intro.offsetWidth; go(); };
+drawn();
 
 $('#replay').addEventListener('click',()=>window.replayIntro&&window.replayIntro());
 
@@ -797,10 +779,13 @@ document.addEventListener('click',e=>{ const c=e.target.closest('[data-cue]'); i
 /* ---------- 5-minute heads-up before each announcement ---------- */
 const alerted=new Set(store('alerted')||[]);
 const hideAlert=()=>{ $('#alert').classList.remove('on'); clearTimeout(hideAlert.h); };
+// vibration only, never a sound. Android vibrates; iPhone (iOS 18+) gives haptic taps via a hidden switch.
+const buzz=()=>{ try{ if(navigator.vibrate&&navigator.vibrate([300,150,300])) return; }catch(e){}
+  const l=$('#hapt'); if(l) [0,180,360].forEach(t=>setTimeout(()=>l.click(),t)); };
 function checkAlert(){
   const n=nowMin(); const c=cueList().find(e=>e.s-5<=n&&n<e.s&&!alerted.has(e.i+'@'+e.s)); if(!c) return;
   alerted.add(c.i+'@'+c.s); if(isLive()) store('alerted',[...alerted]);
-  try{ if(navigator.vibrate) navigator.vibrate([300,150,300]); }catch(e){}
+  buzz();
   $('#alert').innerHTML='<button data-cue="'+c.i+'"><span>In '+dur(c.s-n)+' · tap for the cue card</span><b>'+ctitle(c)+'</b></button><button class="x" aria-label="Dismiss">×</button>';
   $('#alert').classList.add('on'); clearTimeout(hideAlert.h); hideAlert.h=setTimeout(hideAlert,120000);
 }
