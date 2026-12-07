@@ -334,6 +334,17 @@ nav a[aria-current=page] svg{stroke:var(--olive)}
 #cueCards .edbtns{display:flex;gap:10px;flex-wrap:wrap;padding-bottom:12px}
 #cueCards .edbtns .btn{background:transparent;color:#f4efe9;border-color:#6a5a50;min-width:96px}
 #cueCards .edbtns #edSave{background:#f4efe9;color:#2b221e;border-color:#f4efe9}
+
+/* ---------- my speech ---------- */
+#speechBox .sphead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+#speechTxt{width:100%;font:inherit;font-size:18px;line-height:1.45;color:var(--ink);background:transparent;border:1px solid var(--rule);border-radius:10px;padding:12px 14px;resize:vertical;min-height:150px}
+#speechView{position:fixed;inset:0;z-index:41;background:#2b221e;color:#f4efe9;display:none;flex-direction:column;padding:max(18px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+#speechView.on{display:flex}
+#speechView .top{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--foil);font-size:16px}
+#speechView .top .btn{background:transparent;color:#f4efe9;border-color:#6a5a50}
+#speechView .sz{display:flex;gap:6px}
+#speechView .body{flex:1;overflow:auto;max-width:760px;margin:0 auto;width:100%;padding:24px 0 60px;line-height:1.45;-webkit-overflow-scrolling:touch}
+#speechView .body p{margin:0 0 1em}
 </style>
 <link rel="manifest" href="manifest.webmanifest?v=1">
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=1">
@@ -376,6 +387,13 @@ nav a[aria-current=page] svg{stroke:var(--olive)}
     <p class="small muted" id="lateInfo" style="margin:6px 0 0"></p>
     <div class="secbar" id="secBar" role="navigation" aria-label="Parts of the night"></div>
     <div id="secs"></div>
+    <div class="panel" id="speechBox" role="region" aria-label="My speech">
+      <div class="sphead"><h3>My speech</h3><span class="small muted">8:45pm · best men</span></div>
+      <p class="small muted" style="margin:4px 0 12px">Dylan goes first, then you, then Tamina.</p>
+      <textarea id="speechTxt" rows="6" placeholder="Type or paste your speech here. It saves on this phone as you go."></textarea>
+      <div class="btns"><button class="btn" id="speechRead">Read on stage</button><button class="btn" id="speechCopy">Copy</button></div>
+      <p class="small muted" id="speechInfo" style="margin:6px 0 0"></p>
+    </div>
     <details class="panel" id="jobsBox">
       <summary><h3>My jobs</h3><span id="jobCount"></span></summary>
       <ul class="checks" id="jobs"></ul>
@@ -390,6 +408,11 @@ nav a[aria-current=page] svg{stroke:var(--olive)}
 
 </div>
 
+
+<div id="speechView" role="dialog" aria-label="My speech">
+  <div class="top"><button class="btn" id="speechClose">‹ Back</button><span>My speech</span><span class="sz"><button class="btn" id="spSmall" aria-label="Smaller text">A−</button><button class="btn" id="spBig" aria-label="Bigger text">A+</button></span></div>
+  <div class="body" id="speechBody"></div>
+</div>
 
 <div id="cueCards" role="dialog" aria-label="Cue cards">
   <div class="top"><button class="btn" id="cueClose">‹ Back</button><span id="cueMeta"></span><button class="btn" id="cueJump">Sections</button></div>
@@ -761,6 +784,27 @@ document.addEventListener('click',e=>{ const c=e.target.closest('[data-cue]'); i
 $('#copyCues').addEventListener('click',async()=>{ const t=allCueText();
   try{ await navigator.clipboard.writeText(t); toast('All cue text copied'); }
   catch(e){ const a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); try{ document.execCommand('copy'); toast('All cue text copied'); }catch(_){ toast('Copy failed'); } a.remove(); } });
+
+/* ---------- my speech ---------- */
+const SP=$('#speechTxt'); SP.value=store('speech')||'';
+const spGrow=()=>{ SP.style.height='auto'; SP.style.height=Math.max(150,SP.scrollHeight+4)+'px'; };
+const spInfo=()=>{ const w=(SP.value.match(/\S+/g)||[]).length;
+  $('#speechInfo').textContent = w ? w+' words · about '+Math.max(1,Math.round(w/130))+' min out loud · saved on this phone' : 'Nothing here yet.'; };
+const spSave=()=>{ store('speech',SP.value); spInfo(); };
+let spT; SP.addEventListener('input',()=>{ spGrow(); clearTimeout(spT); spT=setTimeout(spSave,300); });
+SP.addEventListener('blur',spSave); addEventListener('pagehide',spSave);
+spInfo(); requestAnimationFrame(spGrow);
+let spSize=store('speechSize')||30;
+const spFont=()=>{ $('#speechBody').style.fontSize=spSize+'px'; store('speechSize',spSize); };
+$('#speechRead').addEventListener('click',()=>{ spSave(); const t=SP.value.trim(); if(!t){ toast('Add your speech first'); return; }
+  $('#speechBody').innerHTML=t.split(/\n\s*\n/).map(p=>'<p>'+esc(p.trim()).replace(/\n/g,'<br>')+'</p>').join('');
+  spFont(); $('#speechView').classList.add('on'); $('#speechBody').scrollTop=0; try{ lock(); }catch(e){} });
+$('#speechClose').addEventListener('click',()=>$('#speechView').classList.remove('on'));
+$('#spSmall').addEventListener('click',()=>{ spSize=Math.max(20,spSize-3); spFont(); });
+$('#spBig').addEventListener('click',()=>{ spSize=Math.min(48,spSize+3); spFont(); });
+$('#speechCopy').addEventListener('click',async()=>{ const t=SP.value; if(!t.trim()){ toast('Nothing to copy yet'); return; }
+  try{ await navigator.clipboard.writeText(t); toast('Speech copied'); }
+  catch(e){ const a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); try{ document.execCommand('copy'); toast('Speech copied'); }catch(_){ toast('Copy failed'); } a.remove(); } });
 
 /* ---------- 5-minute heads-up before each announcement ---------- */
 const alerted=new Set(store('alerted')||[]);
