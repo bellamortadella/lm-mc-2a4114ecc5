@@ -83,7 +83,7 @@ a{color:var(--olive)}
 @keyframes rise{to{opacity:1;transform:none}}
 
 /* ---------- shell ---------- */
-#app{max-width:780px;margin:0 auto;min-height:100%;padding:0 max(18px,env(safe-area-inset-left)) calc(96px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-right))}
+#app{max-width:780px;margin:0 auto;min-height:100%;padding:0 max(18px,env(safe-area-inset-left)) calc(40px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-right))}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button,a,label,summary{touch-action:manipulation}
 header{display:flex;align-items:center;gap:12px;padding:max(14px,env(safe-area-inset-top)) 0 10px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:8;background:var(--bg);margin:0 calc(-1 * max(18px,env(safe-area-inset-left)));padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
@@ -324,6 +324,16 @@ nav a[aria-current=page] svg{stroke:var(--olive)}
 .alert button[data-cue] b{font-weight:500;font-size:19px}
 .alert .x{flex:none;width:48px;border-radius:14px;border:1px solid var(--rule);background:var(--bg);font-size:24px}
 @keyframes drop{from{transform:translateY(-16px);opacity:0}}
+
+/* ---------- editing cue text ---------- */
+#cueCards .edbtn{justify-self:start;margin-top:22px;background:transparent;color:#f4efe9;border-color:#6a5a50}
+#cueCards .edit label{display:block;margin:0 0 14px}
+#cueCards .edit label>span{display:block;font-size:15px;color:#cbbfb3;margin-bottom:4px}
+#cueCards .edit input,#cueCards .edit textarea{width:100%;font:inherit;font-size:20px;line-height:1.35;color:#f4efe9;background:#3a2f2a;border:1px solid #5b4c44;border-radius:10px;padding:10px 12px;resize:vertical}
+#cueCards .edit .hint{font-size:15px;color:#cbbfb3;margin:0 0 12px}
+#cueCards .edbtns{display:flex;gap:10px;flex-wrap:wrap;padding-bottom:12px}
+#cueCards .edbtns .btn{background:transparent;color:#f4efe9;border-color:#6a5a50;min-width:96px}
+#cueCards .edbtns #edSave{background:#f4efe9;color:#2b221e;border-color:#f4efe9}
 </style>
 <link rel="manifest" href="manifest.webmanifest?v=1">
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=1">
@@ -334,26 +344,8 @@ nav a[aria-current=page] svg{stroke:var(--olive)}
 </head>
 <body>
 
-<div id="intro" aria-label="Welcome">
-  <div id="ribbon"></div>
-  <div id="tagWrap">
-    <div id="tag">
-      <svg viewBox="0 0 300 340" aria-hidden="true">
-        <path class="fill" d="M40 0H260A40 40 0 0 0 300 40V300A40 40 0 0 0 260 340H40A40 40 0 0 0 0 300V40A40 40 0 0 0 40 0Z"/>
-        <rect class="slot" x="131" y="10" width="38" height="6" rx="3"/><rect class="slot" x="131" y="324" width="38" height="6" rx="3"/>
-        <path class="ln" d="M49 9H251A49 49 0 0 0 291 49V291A49 49 0 0 0 251 331H49A49 49 0 0 0 9 291V49A49 49 0 0 0 49 9Z"/>
-        <path class="ln ln2" d="M55 16H245A55 55 0 0 0 284 55V285A55 55 0 0 0 245 324H55A55 55 0 0 0 16 285V55A55 55 0 0 0 55 16Z"/>
-        <ellipse class="ln ln3" cx="150" cy="170" rx="104" ry="128"/>
-      </svg>
-      <span class="mono" id="tagMono"></span>
-      <div id="tagWords">Two Hearts<br>One Forever</div>
-    </div>
-    <div id="introNames" class="script">Luke &amp; Madina</div>
-  </div>
-  <button id="skip">Enter</button>
-</div>
-
 <div id="app">
+  <div hidden aria-hidden="true"><div id="now"></div><ol id="list"></ol><div id="mapwrap"><div id="stage"><div id="tilt"><div id="plane"><div id="lit"></div><svg id="glow"></svg><div id="pins"></div><svg id="route"></svg></div></div></div><div id="place"></div></div><ol id="recList"></ol><div id="detailGrid"></div></div>
   <header>
     <span class="mono" aria-hidden="true"></span>
     <div>
@@ -372,34 +364,9 @@ nav a[aria-current=page] svg{stroke:var(--olive)}
     </div>
   </div>
 
-  <section id="today">
-    <div class="top">
-    <div id="now" aria-live="polite"></div>
-    <div class="mapwrap" id="mapwrap">
-      <div class="stage" id="stage">
-        <div class="tilt" id="tilt">
-          <div class="plane" id="plane">
-            <svg class="glow" id="glow" viewBox="0 0 946 990" preserveAspectRatio="none" aria-hidden="true"></svg>
-            <div class="ink" role="img" aria-label="Illustrated map of Stones of the Yarra Valley: The Chapel, The Dairy, The Barn, the carpark and the entry drive"></div>
-            <div class="ink lit" id="lit" aria-hidden="true"></div>
-            <svg class="route" id="route" viewBox="0 0 946 990" preserveAspectRatio="none" aria-hidden="true"></svg>
-            <div id="pins"></div>
-          </div>
-        </div>
-      </div>
-      <div id="place"></div>
-    </div>
-    </div>
-    <ol class="tl" id="list"></ol>
-  </section>
 
-  <section id="recovery">
-    <h2>Recovery</h2>
-    <p class="small" style="margin:-4px 0 14px">Wednesday 9 December</p>
-    <ol class="tl" id="recList"></ol>
-  </section>
 
-  <section id="mc">
+  <section id="mc" class="on">
     <div id="nextCue" aria-live="polite"></div>
     <div class="btns late">
       <button class="btn" id="late5">Running late +5</button>
@@ -417,21 +384,12 @@ nav a[aria-current=page] svg{stroke:var(--olive)}
       <summary><h3>Still to confirm</h3><span id="todoCount"></span></summary>
       <ul class="checks" id="todo"></ul>
     </details>
+    <div class="btns"><button class="btn" id="copyCues">Copy all cue text</button></div>
+    <p class="small muted" style="margin:6px 0 0">Edits you make on a card are saved on this phone. Copy them here to send for the shared version.</p>
   </section>
 
-  <section id="details">
-    <h2>Details</h2>
-    <div class="grid" id="detailGrid"></div>
-    <div class="btns"><button class="btn" id="replay">Replay the intro</button></div>
-  </section>
 </div>
 
-<nav aria-label="Sections"><div>
-  <a href="#today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>The Day</a>
-  <a href="#mc"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/></svg>MC</a>
-  <a href="#recovery"><svg viewBox="0 0 24 24"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 11h2a2 2 0 0 1 0 4h-2M9 3v3M12 3v3"/></svg>Recovery</a>
-  <a href="#details"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Details</a>
-</div></nav>
 
 <div id="cueCards" role="dialog" aria-label="Cue cards">
   <div class="top"><button class="btn" id="cueClose">‹ Back</button><span id="cueMeta"></span><button class="btn" id="cueJump">Sections</button></div>
@@ -603,18 +561,6 @@ const state = () => {
   return {n,list,cur,also,next};
 };
 
-/* ---------- intro ---------- */
-const intro=$('#intro');
-const enter=()=>{ intro.classList.add('gone'); clearTimeout(enter.h); };
-$('#skip').addEventListener('click',enter);
-intro.addEventListener('click',enter);
-const go=()=>{ intro.classList.add('run'); enter.h=setTimeout(enter, matchMedia('(prefers-reduced-motion:reduce)').matches?1200:6200); };
-const drawn=()=>(document.fonts&&document.fonts.ready ? Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]) : Promise.resolve()).then(go);
-// MC edition: no film, just the drawn intro (tap to skip)
-window.replayIntro=()=>{ clearTimeout(enter.h); intro.classList.remove('gone','run'); void intro.offsetWidth; go(); };
-drawn();
-
-$('#replay').addEventListener('click',()=>window.replayIntro&&window.replayIntro());
 
 /* ---------- now card ---------- */
 function renderNow(){
@@ -731,6 +677,18 @@ const jumpSec=id=>{ const el=$('#sec-'+id); if(el) el.scrollIntoView({behavior:m
 const setHdr=()=>document.documentElement.style.setProperty('--hdr',($('header').offsetHeight||64)+'px');
 setHdr(); addEventListener('resize',setHdr);
 
+/* ---------- your own edits to the cue text, saved on this phone ---------- */
+const esc = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const cueOf = e => JSON.stringify({ct:e.ct||'',cue:e.cue||'',say:e.say.map(y=>y[1])});
+const ORIG = EV.map(e=>e.say?cueOf(e):null);
+const EDITS = store('edits')||{};
+const putCue = (e,o) => { e.ct=o.ct||undefined; e.cue=o.cue||undefined; o.say.forEach((t,k)=>{ if(e.say[k]) e.say[k][1]=t; }); };
+// an edit only applies while the uploaded text it was made from is unchanged
+EV.forEach((e,i)=>{ const d=EDITS[e.title]; if(!d||!e.say) return; if(d.base!==ORIG[i]){ delete EDITS[e.title]; return; } putCue(e,d); });
+store('edits',EDITS);
+const plainCue = e => { const L=[(e.ap?'~':'')+f12(mins(e.t))+' · '+ctitle(e)]; if(e.cue) L.push('Note: '+e.cue); e.say.forEach(y=>L.push((y[0]?y[0]+': ':'')+y[1])); return L.join('\n'); };
+const allCueText = () => EV.filter(e=>e.say).map(plainCue).join('\n\n');
+
 /* ---------- cue cards: full screen ---------- */
 let wl=null;
 const lock=async()=>{ try{ if('wakeLock' in navigator && !wl){ wl=await navigator.wakeLock.request('screen'); wl.addEventListener('release',()=>{ wl=null; }); } }catch(e){} };
@@ -739,9 +697,18 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
 function renderCue(dir){
   const l=cueList(); S.cue=Math.max(0,Math.min(l.length-1,S.cue)); const e=l[S.cue], x=secOf(e);
   $('#cueMeta').textContent=(S.cue+1)+' of '+l.length+(x?' · '+x.short:'');
+  if(S.editI===e.i){
+    $('#cueBody').innerHTML='<p class="when"><b>Editing</b> · '+tlabel(e)+'</p><div class="edit">'+
+      '<label><span>Card title</span><input id="edT" value="'+esc(ctitle(e))+'"></label>'+
+      '<label><span>Note to self</span><textarea id="edC" rows="2">'+esc(e.cue||'')+'</textarea></label>'+
+      e.say.map((y,k)=>'<label><span>'+(y[0]?esc(y[0]):'What to say')+'</span><textarea data-k="'+k+'" rows="'+Math.max(3,Math.ceil(y[1].length/30))+'">'+esc(y[1])+'</textarea></label>').join('')+
+      '<p class="hint">Put [square brackets] round anything still to fill in. Saved on this phone.</p>'+
+      '<div class="edbtns"><button class="btn" id="edSave">Save</button><button class="btn" id="edCancel">Cancel</button>'+(EDITS[e.title]?'<button class="btn" id="edReset">Undo my edits</button>':'')+'</div></div>';
+  } else
   $('#cueBody').innerHTML='<p class="when"><b>'+tlabel(e)+'</b>'+(e.o?'<s>'+f12(mins(e.t))+'</s>':'')+(e.loc?' · <span class="script">'+where(e.loc)+'</span>':'')+'</p>'+
     '<h2>'+ctitle(e)+'</h2>'+(e.cue?'<p class="cue">'+e.cue+'</p>':'')+
-    '<div class="say">'+e.say.map(y=>'<p>'+(y[0]?'<span class="lead">'+y[0]+':</span>':'')+'“'+marks(y[1])+'”</p>').join('')+'</div>';
+    '<div class="say">'+e.say.map(y=>'<p>'+(y[0]?'<span class="lead">'+y[0]+':</span>':'')+'“'+marks(y[1])+'”</p>').join('')+'</div>'+
+    '<button class="btn edbtn" id="edOpen">Edit text'+(EDITS[e.title]?' · edited':'')+'</button>';
   $('#cuePrev').disabled=S.cue===0; $('#cueNext').disabled=S.cue===l.length-1;
   $('#cueBody').scrollTop=0;
   if(dir&&$('#cueBody').animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)
@@ -749,15 +716,28 @@ function renderCue(dir){
 }
 const cueNowIdx=()=>{ const n=nowMin(), l=cueList(); const k=l.findIndex(e=>e.f>n); return k<0?l.length-1:k; };
 const openCue=i=>{ const l=cueList(); const k=l.findIndex(e=>e.i===i); S.cue=k<0?cueNowIdx():k; $('#cueIndex').classList.remove('on'); renderCue(0); $('#cueCards').classList.add('on'); hideAlert(); lock(); };
-const closeCue=()=>{ $('#cueCards').classList.remove('on'); unlock(); };
-const step=d=>{ const l=cueList(); const k=S.cue+d; if(k<0||k>=l.length) return; S.cue=k; renderCue(d); };
+const closeCue=()=>{ $('#cueCards').classList.remove('on'); S.editI=null; unlock(); };
+const afterEdit=()=>{ renderCue(0); renderMC(); S.nextH=''; renderNextCue(); };
+$('#cueBody').addEventListener('click',ev=>{
+  const l=cueList(), e=l[S.cue], E=EV[e.i];
+  if(ev.target.closest('#edOpen')){ S.editI=e.i; renderCue(0); const f=$('#cueBody textarea[data-k]'); if(f) f.focus(); return; }
+  if(ev.target.closest('#edCancel')){ S.editI=null; renderCue(0); return; }
+  if(ev.target.closest('#edReset')){ putCue(E,JSON.parse(ORIG[e.i])); delete EDITS[e.title]; store('edits',EDITS); S.editI=null; afterEdit(); toast('Back to the uploaded text'); return; }
+  if(ev.target.closest('#edSave')){
+    const o={ct:$('#edT').value.trim(), cue:$('#edC').value.trim(), say:E.say.map((y,k)=>{ const t=$('#cueBody textarea[data-k="'+k+'"]'); return t?t.value.trim():y[1]; })};
+    if(o.ct===E.title) o.ct='';
+    putCue(E,o);
+    if(cueOf(E)===ORIG[e.i]) delete EDITS[e.title]; else EDITS[e.title]={base:ORIG[e.i],...o};
+    store('edits',EDITS); S.editI=null; afterEdit(); toast('Saved on this phone'); }
+});
+const step=d=>{ if(S.editI!=null) return; const l=cueList(); const k=S.cue+d; if(k<0||k>=l.length) return; S.cue=k; renderCue(d); };
 $('#cueClose').addEventListener('click',closeCue);
 $('#cuePrev').addEventListener('click',()=>step(-1));
 $('#cueNext').addEventListener('click',()=>step(1));
-$('#cueNow').addEventListener('click',()=>{ const k=cueNowIdx(); const d=k>S.cue?1:k<S.cue?-1:0; S.cue=k; renderCue(d); });
+$('#cueNow').addEventListener('click',()=>{ S.editI=null; const k=cueNowIdx(); const d=k>S.cue?1:k<S.cue?-1:0; S.cue=k; renderCue(d); });
 // index of every card, grouped by part of the night
 const renderIndex=()=>{ const l=cueList(), n=nowMin();
-  let h='<div class="hd"><button class="btn" id="idxClose">‹ Back to card</button><button class="btn" id="idxHome">MC tab</button></div><div class="list">';
+  let h='<div class="hd"><button class="btn" id="idxClose">‹ Back to card</button><button class="btn" id="idxHome">Run sheet</button></div><div class="list">';
   SECTIONS.forEach(x=>{ const items=l.map((e,k)=>[e,k]).filter(([e])=>secOf(e)===x); if(!items.length) return;
     h+='<h3>'+x.n.replace('&','&amp;')+'</h3>'+items.map(([e,k])=>'<button data-jump="'+k+'" class="'+(k===S.cue?'on':'')+(e.f<=n?' done':'')+'"><b>'+tlabel(e)+'</b><span>'+ctitle(e)+'</span></button>').join(''); });
   $('#cueIndex').innerHTML=h+'</div>';
@@ -770,11 +750,15 @@ $('#cueIndex').addEventListener('click',e=>{
 // swipe left and right between cards
 { let x0=null,y0=0; const b=$('#cueBody');
   b.addEventListener('touchstart',e=>{ const t=e.touches[0]; x0=t.clientX; y0=t.clientY; },{passive:true});
-  b.addEventListener('touchend',e=>{ if(x0===null) return; const t=e.changedTouches[0], dx=t.clientX-x0, dy=t.clientY-y0; x0=null; if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4) step(dx<0?1:-1); },{passive:true}); }
-document.addEventListener('keydown',e=>{ if(!$('#cueCards').classList.contains('on')) return; if(e.key==='ArrowRight') step(1); if(e.key==='ArrowLeft') step(-1); if(e.key==='Escape') closeCue(); });
+  b.addEventListener('touchend',e=>{ if(x0===null||S.editI!=null){ x0=null; return; } const t=e.changedTouches[0], dx=t.clientX-x0, dy=t.clientY-y0; x0=null; if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4) step(dx<0?1:-1); },{passive:true}); }
+document.addEventListener('keydown',e=>{ if(!$('#cueCards').classList.contains('on')||e.target.closest('input,textarea')) return; if(e.key==='ArrowRight') step(1); if(e.key==='ArrowLeft') step(-1); if(e.key==='Escape') closeCue(); });
 // any "data-cue" button anywhere opens that card; section chips jump
 document.addEventListener('click',e=>{ const c=e.target.closest('[data-cue]'); if(c){ openCue(+c.dataset.cue); return; }
   const sb=e.target.closest('#secBar [data-sec]'); if(sb) jumpSec(sb.dataset.sec); });
+
+$('#copyCues').addEventListener('click',async()=>{ const t=allCueText();
+  try{ await navigator.clipboard.writeText(t); toast('All cue text copied'); }
+  catch(e){ const a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); try{ document.execCommand('copy'); toast('All cue text copied'); }catch(_){ toast('Copy failed'); } a.remove(); } });
 
 /* ---------- 5-minute heads-up before each announcement ---------- */
 const alerted=new Set(store('alerted')||[]);
@@ -862,19 +846,20 @@ $('#simRange').addEventListener('input',e=>{ S.sim=+e.target.value; renderNow();
 $('#play').addEventListener('click',()=>{ if(S.playing){ clearInterval(S.playing); S.playing=null; $('#play').textContent='Play'; return; } $('#play').textContent='Pause'; S.playing=setInterval(()=>{ S.sim=S.sim>=1410?660:S.sim+2; renderNow(); },120); });
 
 /* ---------- views ---------- */
-const VIEWS=['today','mc','recovery','details'];
+const VIEWS=['mc'];
 function show(v){
   const toMap=v==='map';
-  if(!VIEWS.includes(v)) v='today';
+  if(!VIEWS.includes(v)) v='mc';
   VIEWS.forEach(x=>$('#'+x).classList.toggle('on',x===v)); document.body.dataset.view=v;
   document.querySelectorAll('nav a').forEach(a=>{ if(a.getAttribute('href')==='#'+v) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
-  try{ if(location.hash!=='#'+v) history.replaceState(null,'','#'+v); }catch(e){}
   window.scrollTo(0,0);
   if(v==='mc'){ setHdr(); markSec(); }
   if(toMap) setTimeout(()=>$('#mapwrap').scrollIntoView({block:'start'}),60);
 }
 document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); show(a.getAttribute('href').slice(1)); }));
-addEventListener('hashchange',()=>show(location.hash.slice(1)));
+// one view only: always open at the top, whatever the address says
+try{ if(location.hash) history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+addEventListener('load',()=>scrollTo(0,0));
 
 document.body.classList.toggle('is-mc',S.mc); $('#modeBadge').textContent=S.mc?'MC':'Wedding party';
 setupSim(); renderNow(); renderRec(); show(location.hash.slice(1)||(mel().date===DAY2?'recovery':'today'));
