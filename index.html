@@ -814,8 +814,9 @@ const hideAlert=()=>{ $('#alert').classList.remove('on'); clearTimeout(hideAlert
 const buzz=()=>{ try{ if(navigator.vibrate&&navigator.vibrate([300,150,300])) return; }catch(e){}
   const l=$('#hapt'); if(l) [0,180,360].forEach(t=>setTimeout(()=>l.click(),t)); };
 function checkAlert(){
-  const n=nowMin(); const c=cueList().find(e=>e.s-5<=n&&n<e.s&&!alerted.has(e.i+'@'+e.s)); if(!c) return;
-  alerted.add(c.i+'@'+c.s); if(isLive()) store('alerted',[...alerted]);
+  const n=nowMin(), live=isLive(), key=e=>(live?'':'sim:')+e.i+'@'+e.s; // rehearsal alerts never block the real ones
+  const c=cueList().find(e=>e.s-5<=n&&n<e.s&&!alerted.has(key(e))); if(!c) return;
+  alerted.add(key(c)); if(live) store('alerted',[...alerted].filter(k=>!k.startsWith('sim:')));
   buzz();
   $('#alert').innerHTML='<button data-cue="'+c.i+'"><span>In '+dur(c.s-n)+' · tap for the cue card</span><b>'+ctitle(c)+'</b></button><button class="x" aria-label="Dismiss">×</button>';
   $('#alert').classList.add('on'); clearTimeout(hideAlert.h); hideAlert.h=setTimeout(hideAlert,120000);
