@@ -786,11 +786,12 @@ $('#copyCues').addEventListener('click',async()=>{ const t=allCueText();
   catch(e){ const a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); try{ document.execCommand('copy'); toast('All cue text copied'); }catch(_){ toast('Copy failed'); } a.remove(); } });
 
 /* ---------- my speech ---------- */
-const SP=$('#speechTxt'); SP.value=store('speech')||'';
+const SP_DEFAULT="Compassionate. Inspiring. Devoted. But enough about me, today is about Luke & Madina.\n\nNow, unfortunately, I don't have marital wisdom to impart upon you guys, as my dear brother before me.\n\nBut I do have a tiny bit of life experience, so we'll talk about that and try my best to make it sound relevant.\n\nOne hot take that really resonated with me, when it comes to life, is: Nobody is special to everybody, but everybody is special to somebody.\n\nAnd I think one of the best things you can do in life is surround yourself with the people that effortlessly recognise your uniqueness.\n\nBut I think for some of us really lucky people, we're fortunate enough to find a person that just ferociously celebrates us as individuals.\n\nAnd I feel so grateful that my brother is one of those very, very lucky people to discover that person.\n\nThere is this— it's a rare occasion to find 2 people that when the other enters the room, they light up. And there's like this effortless synergy where they seem to water the best parts of each other, and you see it grow.\n\nAnd I've been fortunate enough to see it grow, just compounding across the years despite the things that have been thrown their way, whether it's distance, hardship - moving through challenges, highs, and accomplishing amazing milestones - all while smiling and laughing along the way.\n\nI read recently that the strongest predictor of happiness in life isn't actually wealth or how healthy you are - it's actually relationship quality and relationship satisfaction.\n\nI've had the privilege of knowing my brother his entire life, and I have never seen him happier than when he's with Madina. And I can say that with 100% certainty.\n\nSo I want to cheers to their enduring happiness.";
+const SP=$('#speechTxt'); SP.value=store('speech')||SP_DEFAULT;
 const spGrow=()=>{ SP.style.height='auto'; SP.style.height=Math.max(150,SP.scrollHeight+4)+'px'; };
 const spInfo=()=>{ const w=(SP.value.match(/\S+/g)||[]).length;
   $('#speechInfo').textContent = w ? w+' words · about '+Math.max(1,Math.round(w/130))+' min out loud · saved on this phone' : 'Nothing here yet.'; };
-const spSave=()=>{ store('speech',SP.value); spInfo(); };
+const spSave=()=>{ store('speech', SP.value===SP_DEFAULT?null:SP.value); spInfo(); };
 let spT; SP.addEventListener('input',()=>{ spGrow(); clearTimeout(spT); spT=setTimeout(spSave,300); });
 SP.addEventListener('blur',spSave); addEventListener('pagehide',spSave);
 spInfo(); requestAnimationFrame(spGrow);
